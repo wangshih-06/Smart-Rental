@@ -1,0 +1,4 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="panel narrow"><h1>{{ "编辑新闻" if item else "发布新闻" }}</h1><form method="post" class="form"><label>标题<input name="title" value="{{ item.title if item else '' }}" required></label><label>分类<input name="category" value="{{ item.category if item else '租赁' }}"></label><label>内容<textarea name="content" required>{{ item.content if item else '' }}</textarea></label><button class="button primary">保存</button></form></div>
+{% endblock %}

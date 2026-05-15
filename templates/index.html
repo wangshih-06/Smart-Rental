@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero-shell reveal">
+    <div class="hero-copy">
+        <span class="eyebrow">Smart Rental Platform</span>
+        <h1>把找房、签约、支付和售后处理，放进一个真正能用的租赁系统。</h1>
+        <p>面向租客、房东、管理员的完整租赁业务流。搜索房源、预约看房、电子合同、账单提醒、维修投诉和后台管理都已经连起来。</p>
+        <div class="actions">
+            <a class="button primary" href="{{ url_for('listings') }}">立即找房</a>
+            <a class="button ghost" href="{{ url_for('login') }}">进入工作台</a>
+        </div>
+        <div class="hero-pills">
+            <span>18 套默认演示房源</span>
+            <span>注册邮箱验证码</span>
+            <span>真实 SMTP 提醒</span>
+        </div>
+    </div>
+    <div class="hero-stage">
+        <div class="hero-card hero-card-main">
+            <img src="{{ listings[0].cover_photo if listings else '' }}" alt="精选房源">
+            <div class="hero-card-body">
+                <span>精选推荐</span>
+                <strong>{{ listings[0].title if listings else '滨江精选房源' }}</strong>
+                <small>{{ listings[0].region if listings else '滨江' }} · ￥{{ listings[0].rent if listings else '5200' }}/月</small>
+            </div>
+        </div>
+        <div class="hero-card hero-card-float">
+            <b>{{ stats.occupancy_rate }}%</b>
+            <span>当前出租率</span>
+        </div>
+        <div class="hero-card hero-card-float hero-card-float-alt">
+            <b>{{ stats.messages }}</b>
+            <span>站内消息量</span>
+        </div>
+    </div>
+</section>
+
+<section class="metric-band reveal">
+    <div class="metric-card"><b data-count="{{ stats.listings_total }}">{{ stats.listings_total }}</b><span>房源总数</span></div>
+    <div class="metric-card"><b data-count="{{ stats.users }}">{{ stats.users }}</b><span>用户数量</span></div>
+    <div class="metric-card"><b data-count="{{ stats.income }}">{{ stats.income }}</b><span>累计已收租金</span></div>
+    <div class="metric-card"><b data-count="{{ stats.appointments }}">{{ stats.appointments }}</b><span>看房预约</span></div>
+</section>
+
+<section class="section-head reveal">
+    <div>
+        <span class="eyebrow">Hot Regions</span>
+        <h2>热门区域</h2>
+    </div>
+    <a href="{{ url_for('listings') }}">查看全部房源</a>
+</section>
+<section class="region-grid">
+    {% for listing in listings[:4] %}
+        <a class="region-tile reveal" href="{{ url_for('listings', region=listing.region) }}" style="background-image: linear-gradient(180deg, rgba(8,15,26,.08), rgba(8,15,26,.72)), url('{{ listing.cover_photo }}');">
+            <strong>{{ listing.region }}</strong>
+            <span>{{ listing.business_area or listing.community }}</span>
+        </a>
+    {% endfor %}
+</section>
+
+<section class="section-head reveal">
+    <div>
+        <span class="eyebrow">Featured Listings</span>
+        <h2>推荐房源</h2>
+    </div>
+    <a href="{{ url_for('listings') }}">浏览房源库</a>
+</section>
+<div class="cards">
+    {% for listing in listings %}
+        {% include "_listing_card.html" %}
+    {% endfor %}
+</div>
+
+<section class="section-head reveal">
+    <div>
+        <span class="eyebrow">Latest News</span>
+        <h2>租赁新闻</h2>
+    </div>
+    <a href="{{ url_for('news') }}">更多动态</a>
+</section>
+<section class="news-grid">
+    {% for item in news %}
+        <article class="news-card reveal">
+            <span class="tag">{{ item.category }}</span>
+            <h3>{{ item.title }}</h3>
+            <p>{{ item.content }}</p>
+            <small>{{ item.author.name }} · {{ item.created_at|date }}</small>
+        </article>
+    {% endfor %}
+</section>
+{% endblock %}

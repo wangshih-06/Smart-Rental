@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="section-head">
+    <div>
+        <span class="eyebrow">Payment Sandbox</span>
+        <h1>模拟支付界面</h1>
+    </div>
+    <a class="button ghost" href="{{ url_for('tenant_dashboard') }}">返回工作台</a>
+</section>
+
+<section class="detail-hero reveal">
+    <div class="panel">
+        <span class="eyebrow">Bill</span>
+        <h2>{{ payment.contract.listing.title }}</h2>
+        <div class="listing-price detail-price">￥{{ payment.amount }}<small>/月</small></div>
+        <div class="detail-grid">
+            <div><strong>租客</strong><span>{{ payment.tenant.name }}</span></div>
+            <div><strong>房东</strong><span>{{ payment.landlord.name }}</span></div>
+            <div><strong>账单日期</strong><span>{{ payment.due_date|date }}</span></div>
+            <div><strong>当前状态</strong><span>{{ payment.status }}</span></div>
+        </div>
+        <p class="detail-copy">这是课程项目里的模拟支付界面。提交后会更新账单状态，并向租客和房东邮箱发送动账提醒邮件。</p>
+    </div>
+    <aside class="panel">
+        <span class="eyebrow">Pay Now</span>
+        <h2>支付信息</h2>
+        <form method="post" action="{{ url_for('payment_pay', payment_id=payment.id) }}" class="form">
+            <label>支付方式
+                <select name="method">
+                    <option value="card-sandbox">银行卡模拟支付</option>
+                    <option value="wallet-sandbox">钱包模拟支付</option>
+                    <option value="transfer-sandbox">转账模拟支付</option>
+                </select>
+            </label>
+            <label>付款人姓名<input name="payer_name" value="{{ payment.tenant.name }}"></label>
+            <label>付款备注<input name="memo" placeholder="例如 2026年5月房租"></label>
+            <button class="button primary">确认支付并发送邮件提醒</button>
+        </form>
+    </aside>
+</section>
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="listing-hero reveal">
+    <div>
+        <span class="eyebrow">Property Search</span>
+        <h1>智能搜索房源</h1>
+        <p>按地区、户型和租金快速筛选，把演示房源像真实平台那样展示出来。</p>
+    </div>
+    {% if current_user and current_user.role == ROLE_LANDLORD %}
+        <a class="button primary" href="{{ url_for('listing_new') }}">发布房源</a>
+    {% endif %}
+</section>
+
+<section class="search-shell reveal">
+    <form class="searchbar searchbar-wide" method="get">
+        <input name="q" value="{{ request.args.get('q', '') }}" placeholder="关键词、地址、小区">
+        <input name="region" value="{{ request.args.get('region', '') }}" placeholder="地区 / 商圈 / 小区">
+        <select name="layout">
+            <option value="">全部户型</option>
+            {% for layout, count in layout_counts %}
+                <option value="{{ layout }}" {% if request.args.get('layout') == layout %}selected{% endif %}>{{ layout }} · {{ count }} 套</option>
+            {% endfor %}
+        </select>
+        <input name="max_rent" value="{{ request.args.get('max_rent', '') }}" placeholder="最高租金">
+        <button class="button primary">搜索并推荐</button>
+    </form>
+    <div class="chips">
+        {% for region, count in region_counts %}
+            <a href="{{ url_for('listings', region=region) }}">{{ region }}：{{ count }} 套</a>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="section-head reveal">
+    <div>
+        <span class="eyebrow">Result</span>
+        <h2>房源列表</h2>
+    </div>
+    <span class="muted-copy">当前展示 {{ listings|length }} 套房源</span>
+</section>
+
+<section class="map-layout">
+    <div class="cards cards-rich">
+        {% for listing in listings %}
+            {% include "_listing_card.html" %}
+        {% else %}
+            <div class="empty panel">没有找到符合条件的房源。</div>
+        {% endfor %}
+    </div>
+    <aside class="panel map-panel reveal">
+        <div class="map-panel-head">
+            <h3>地图找房</h3>
+            <span>{{ map_listings|length }} 个定位点</span>
+        </div>
+        <div id="listing-map" class="listing-map" data-map-points='{{ map_listings|tojson }}'></div>
+    </aside>
+</section>
+{% endblock %}

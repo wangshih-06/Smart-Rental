@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>在线留言与智能代理</h1>
+<div class="panel">
+    <form method="post" class="form grid-form">
+        <label>接收人<select name="receiver_id">{% for user in users %}<option value="{{ user.id }}">{{ user.name }}（{{ user.role }}）</option>{% endfor %}</select></label>
+        <label>关联房源<select name="listing_id"><option value="">不关联</option>{% for listing in listings %}<option value="{{ listing.id }}">{{ listing.title }}</option>{% endfor %}</select></label>
+        <label class="full">留言内容<textarea name="content" required placeholder="例如：这个房子租金多少，可以预约看房吗？"></textarea></label>
+        <button class="button primary">发送留言</button>
+    </form>
+</div>
+<div class="list">
+    {% for item in messages %}
+        <article class="row">
+            <div><h3>{{ item.sender.name }} → {{ item.receiver.name }}</h3><p>{{ item.content }}</p><p class="bot">智能代理：{{ item.smart_reply }}</p></div>
+            <div><span>{{ item.created_at|date }}</span><br><span class="tag">{{ "已读" if item.is_read else "未读" }}</span></div>
+        </article>
+    {% endfor %}
+</div>
+{% endblock %}

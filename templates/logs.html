@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>系统运行日志</h1>
+<div class="list">{% for item in logs %}<article class="row"><div><h3>{{ item.action }}</h3><p>{{ item.detail }}</p><small>{{ item.user.username if item.user else "系统" }} · {{ item.ip_address }}</small></div><span>{{ item.created_at|date }}</span></article>{% endfor %}</div>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="news-hero reveal">
+    <div>
+        <span class="eyebrow">Rental Updates</span>
+        <h1>租赁新闻</h1>
+        <p>集中展示租赁提醒、维修通知、平台更新和看房安排，让消息页看起来更像真正的运营公告区。</p>
+    </div>
+    {% if current_user and current_user.role in [ROLE_LANDLORD, ROLE_ADMIN] %}
+        <a class="button primary" href="{{ url_for('news_new') }}">发布新闻</a>
+    {% endif %}
+</section>
+
+<section class="news-magazine">
+    {% for item in news %}
+        <article class="news-feature reveal">
+            <div class="news-feature-copy">
+                <span class="tag">{{ item.category }}</span>
+                <h2>{{ item.title }}</h2>
+                <p>{{ item.content }}</p>
+                <small>{{ item.author.name }} · {{ item.created_at|date }}</small>
+            </div>
+            <div class="news-feature-side">
+                <span class="news-index">{{ "%02d"|format(loop.index) }}</span>
+                {% if current_user and (current_user.role == ROLE_ADMIN or current_user.id == item.author_id) %}
+                    <a class="button ghost small" href="{{ url_for('news_edit', news_id=item.id) }}">编辑</a>
+                {% endif %}
+            </div>
+        </article>
+    {% endfor %}
+</section>
+{% endblock %}

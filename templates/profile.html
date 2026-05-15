@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="panel narrow"><h1>个人资料</h1><form method="post" class="form"><label>姓名<input name="name" value="{{ user.name }}"></label><label>邮箱<input name="email" value="{{ user.email }}"></label><label>手机<input name="phone" value="{{ user.phone }}"></label><label>加密资料<textarea name="profile">{{ user.profile_text }}</textarea></label><button class="button primary">保存</button></form><p class="hint">资料存储到数据库前会做演示级加密。</p></div>
+<div class="grid two">
+    <section class="panel"><h2>收藏房源</h2>{% for item in favorites %}<p>{{ item.listing.title }} · {{ item.listing.region }} · ￥{{ item.listing.rent }}/月</p>{% else %}<p class="empty">暂无收藏。</p>{% endfor %}</section>
+    <section class="panel"><h2>浏览历史</h2>{% for item in history %}<p>{{ item.listing.title }} · {{ item.viewed_at|date }}</p>{% else %}<p class="empty">暂无浏览记录。</p>{% endfor %}</section>
+</div>
+{% endblock %}

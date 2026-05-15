@@ -1,0 +1,30 @@
+<article class="listing-card reveal">
+    <a class="listing-media" href="{{ url_for('listing_detail', listing_id=listing.id) }}">
+        <img src="{{ listing.cover_photo }}" alt="{{ listing.title }}">
+        <span class="listing-badge">{{ listing.status_label }}</span>
+        <span class="listing-rank">推荐</span>
+    </a>
+    <div class="listing-content">
+        <div class="listing-topline">
+            <span>{{ listing.region }}</span>
+            <span>{{ listing.business_area or listing.community }}</span>
+        </div>
+        <h3><a href="{{ url_for('listing_detail', listing_id=listing.id) }}">{{ listing.title }}</a></h3>
+        <p class="listing-subtitle">{{ listing.community }} · {{ listing.layout }} · {{ listing.house_type }}</p>
+        <div class="listing-meta">
+            <span>{{ listing.area|int }} 平方米</span>
+            <span>{{ listing.decoration }}</span>
+            <span>押金 {{ listing.deposit }} 元</span>
+        </div>
+        <div class="listing-footer">
+            <div class="listing-price">￥{{ listing.rent }}<small>/月</small></div>
+        </div>
+        <div class="listing-actions">
+            <label class="compare-check">
+                <input type="checkbox" class="compare-toggle" data-listing-id="{{ listing.id }}">
+                <span>对比</span>
+            </label>
+            <a class="button primary" href="{{ url_for('listing_detail', listing_id=listing.id) }}">查看详情</a>
+        </div>
+    </div>
+</article>

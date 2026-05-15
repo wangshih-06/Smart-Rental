@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="detail-hero reveal">
+    <div class="detail-gallery">
+        {% for photo in listing.photo_list %}
+            <img src="{{ photo }}" alt="{{ listing.title }}">
+        {% endfor %}
+    </div>
+    <aside class="detail-summary panel">
+        <span class="eyebrow">{{ listing.region }} · {{ listing.business_area }}</span>
+        <h1>{{ listing.title }}</h1>
+        <div class="listing-price detail-price">￥{{ listing.rent }}<small>/月</small></div>
+        <div class="actions">
+            {% if current_user and current_user.role == ROLE_TENANT %}
+                <form method="post" action="{{ url_for('favorite_toggle', listing_id=listing.id) }}">
+                    <button class="button ghost">{{ "已收藏" if favorited else "收藏房源" }}</button>
+                </form>
+            {% endif %}
+            <button id="compare-detail-btn" class="button ghost" data-listing-id="{{ listing.id }}">↔ 加入对比</button>
+            <span class="tag">{{ listing.approval_status }}</span>
+        </div>
+        <div class="actions">
+            <input id="share-link-input" type="text" value="{{ share_url }}" readonly style="min-width:320px;">
+            <button id="share-copy-btn" class="button primary" type="button">复制分享链接</button>
+            <a class="button ghost" href="{{ poster_url }}" target="_blank">打开朋友圈海报</a>
+        </div>
+        <p class="hint">邀请码：{{ invite_code }}。微信聊天可直接粘贴分享链接，朋友圈建议使用海报。</p>
+        <div class="meta">
+            <span>{{ listing.layout }}</span>
+            <span>{{ listing.area|int }} 平方米</span>
+            <span>{{ listing.status_label }}</span>
+        </div>
+        <p class="detail-address">{{ listing.address }}</p>
+        <p class="detail-copy">{{ listing.surroundings }}</p>
+        <div class="detail-grid">
+            <div><strong>房屋类型</strong><span>{{ listing.house_type }}</span></div>
+            <div><strong>装修程度</strong><span>{{ listing.decoration }}</span></div>
+            <div><strong>押金</strong><span>{{ listing.deposit }} 元</span></div>
+            <div><strong>视频</strong><span>{{ "已提供" if listing.video_url else "暂无" }}</span></div>
+        </div>
+        {% if current_user and current_user.role == ROLE_TENANT %}
+            <form method="post" action="{{ url_for('appointment_new', listing_id=listing.id) }}" class="form detail-form">
+                <label>预约看房时间<input type="datetime-local" name="visit_time" required></label>
+                <label>备注<input name="note" placeholder="例如希望周末下午实地看房"></label>
+                <button class="button primary">提交预约</button>
+            </form>
+            <div class="detail-mini-actions">
+                <form method="post" action="{{ url_for('repair_new', listing_id=listing.id) }}" class="form compact-action">
+                    <input name="title" placeholder="维修标题">
+                    <input name="description" placeholder="维修说明">
+                    <button class="button ghost">提交维修</button>
+                </form>
+                <form method="post" action="{{ url_for('complaint_new', listing_id=listing.id) }}" class="form compact-action">
+                    <input name="title" placeholder="投诉标题">
+                    <input name="description" placeholder="投诉说明">
+                    <button class="button ghost">提交投诉</button>
+                </form>
+            </div>
+        {% endif %}
+        {% if current_user and (current_user.role == ROLE_ADMIN or current_user.id == listing.landlord_id) %}
+            <a class="button ghost" href="{{ url_for('listing_edit', listing_id=listing.id) }}">编辑房源</a>
+        {% endif %}
+    </aside>
+</section>
+
+<section class="detail-panels">
+    <article class="panel reveal">
+        <span class="eyebrow">Around</span>
+        <h2>周边环境</h2>
+        <p>{{ listing.surroundings }}</p>
+        <div class="detail-grid">
+            <div><strong>地图坐标</strong><span>{{ "%.4f"|format(listing.latitude or 0) }}, {{ "%.4f"|format(listing.longitude or 0) }}</span></div>
+            <div><strong>地图模式</strong><span>Leaflet + OpenStreetMap</span></div>
+        </div>
+        <div id="detail-map" class="detail-map" data-map-point='{{ map_listing|tojson }}'></div>
+    </article>
+    <article class="panel reveal">
+        <span class="eyebrow">Rental Flow</span>
+        <h2>租赁流程</h2>
+        <div class="timeline">
+            <div><strong>1</strong><span>在线筛选与收藏房源</span></div>
+            <div><strong>2</strong><span>提交预约并与房东确认时间</span></div>
+            <div><strong>3</strong><span>看房后签订电子合同</span></div>
+            <div><strong>4</strong><span>线上支付、入住和售后处理</span></div>
+        </div>
+    </article>
+</section>
+
+<section class="detail-panels">
+    <article class="panel reveal">
+        <span class="eyebrow">Reviews</span>
+        <h2>房源评价</h2>
+        <p>当前平均评分：{{ average_rating or 0 }} / 5</p>
+        {% for item in reviews[:4] %}
+            <div class="dashboard-item">
+                <div class="item-main">
+                    <strong>{{ item.user.name }} · {{ item.rating }}/5</strong>
+                    <span>服务评分 {{ item.service_rating }}/5 · {{ item.created_at|date }}</span>
+                    <p>{{ item.comment }}</p>
+                </div>
+            </div>
+        {% else %}
+            <p class="empty">暂无评价。</p>
+        {% endfor %}
+        {% if current_user and current_user.role == ROLE_TENANT %}
+            <form method="post" action="{{ url_for('review_new', listing_id=listing.id) }}" class="form detail-form">
+                <label>房源评分<input name="rating" type="number" min="1" max="5" value="5" required></label>
+                <label>服务评分<input name="service_rating" type="number" min="1" max="5" value="5" required></label>
+                <label>评价内容<textarea name="comment" placeholder="写一下你对房源、房东和维修服务的评价"></textarea></label>
+                <button class="button primary">提交评价</button>
+            </form>
+        {% endif %}
+    </article>
+</section>
+
+<section class="section-head reveal">
+    <div>
+        <span class="eyebrow">Similar Homes</span>
+        <h2>智能推荐相似房源</h2>
+    </div>
+</section>
+<div class="cards cards-rich">
+    {% for listing in recommendations %}
+        {% include "_listing_card.html" %}
+    {% endfor %}
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    var btn = document.getElementById("share-copy-btn");
+    var input = document.getElementById("share-link-input");
+    if (!btn || !input) return;
+    btn.addEventListener("click", async function () {
+        try {
+            await navigator.clipboard.writeText(input.value);
+            btn.textContent = "已复制";
+            setTimeout(function () { btn.textContent = "复制分享链接"; }, 1800);
+        } catch (e) {
+            input.select();
+            document.execCommand("copy");
+            btn.textContent = "已复制";
+            setTimeout(function () { btn.textContent = "复制分享链接"; }, 1800);
+        }
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,4 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="panel narrow"><h1>访问受限</h1><p>{{ message }}</p><a class="button" href="{{ url_for('index') }}">返回首页</a></div>
+{% endblock %}

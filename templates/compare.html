@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="section-head reveal">
+    <div>
+        <span class="eyebrow">Compare Listings</span>
+        <h1>房源对比</h1>
+    </div>
+</section>
+
+{% if listings|length < 2 %}
+    <div class="panel empty" style="text-align:center;padding:48px 24px">
+        <p style="font-size:48px;margin:0 0 16px">📳</p>
+        <p>请至少选择 <strong>2 套</strong> 房源进行对比。</p>
+        <p class="hint">在房源列表页或详情页点击“加入对比”，即可在此并排查看。</p>
+        <a class="button primary" href="{{ url_for('listings') }}">去选房源</a>
+    </div>
+{% else %}
+    <div class="compare-table-wrap reveal">
+        <table class="compare-table">
+            <thead>
+                <tr>
+                    <th class="compare-row-label">对比维度</th>
+                    {% for l in listings %}
+                        <th class="compare-col {{ 'highlight-col' if best.cheapest and best.cheapest.id == l.id else '' }}">
+                            {% if best.cheapest and best.cheapest.id == l.id %}<span class="compare-tag-best">最实惠</span>{% endif %}
+                            {% if best.largest and best.largest.id == l.id %}<span class="compare-tag-best">面积最大</span>{% endif %}
+                        </th>
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="compare-row-label">封面</td>
+                    {% for l in listings %}
+                        <td>
+                            <a href="{{ url_for('listing_detail', listing_id=l.id) }}" target="_blank">
+                                <img class="compare-cover" src="{{ l.cover_photo }}" alt="{{ l.title }}">
+                            </a>
+                        </td>
+                    {% endfor %}
+                </tr>
+                <tr>
+                    <td class="compare-row-label">房源名称</td>
+                    {% for l in listings %}
+                        <td><a class="compare-title-link" href="{{ url_for('listing_detail', listing_id=l.id) }}" target="_blank">{{ l.title }}</a></td>
+                    {% endfor %}
+                </tr>
+                <tr class="compare-highlight-row">
+                    <td class="compare-row-label">月租</td>
+                    {% for l in listings %}
+                        <td><strong class="compare-rent {{ 'compare-best' if best.cheapest and best.cheapest.id == l.id else '' }}">￥{{ l.rent|int }}<small>/月</small></strong></td>
+                    {% endfor %}
+                </tr>
+                <tr>
+                    <td class="compare-row-label">面积</td>
+                    {% for l in listings %}
+                        <td>{{ l.area|int }} ㎡</td>
+                    {% endfor %}
+                </tr>
+                <tr>
+                    <td class="compare-row-label">户型</td>
+                    {% for l in listings %}
+                        <td>{{ l.layout }}</td>
+                    {% endfor %}
+                </tr>
+                <tr>
+                    <td class="compare-row-label">押金</td>
+                    {% for l in listings %}
+                        <td>￥{{ l.deposit|int }}</td>
+                    {% endfor %}
+                </tr>
+                <tr>
+                    <td class="compare-row-label">房屋类型</td>
+                    {% for l in listings %}
+                        <td>{{ l.house_type }}</td>
+                    {% endfor %}
+                </tr>
+                <tr>
+                    <td class="compare-row-label">装修</td>
+                    {% for l in listings %}
+                        <td>{{ l.decoration }}</td>
+                    {% endfor %}
+                </tr>
+                <tr>
+                    <td class="compare-row-label">区域</td>
+                    {% for l in listings %}
+                        <td>{{ l.region }} · {{ l.business_area }}</td>
+                    {% endfor %}
+                </tr>
+                <tr>
+                    <td class="compare-row-label">地址</td>
+                    {% for l in listings %}
+                        <td class="compare-address">{{ l.address }}</td>
+                    {% endfor %}
+                </tr>
+                <tr>
+                    <td class="compare-row-label">状态</td>
+                    {% for l in listings %}
+                        <td>{{ l.status_label }}</td>
+                    {% endfor %}
+                </tr>
+                <tr>
+                    <td class="compare-row-label">周边环境</td>
+                    {% for l in listings %}
+                        <td class="compare-surroundings">{{ l.surroundings }}</td>
+                    {% endfor %}
+                </tr>
+                <tr class="compare-action-row">
+                    <td class="compare-row-label"></td>
+                    {% for l in listings %}
+                        <td><a class="button primary small" href="{{ url_for('listing_detail', listing_id=l.id) }}" target="_blank">查看详情</a></td>
+                    {% endfor %}
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="compare-actions-bottom reveal">
+        <button class="button ghost" onclick="history.back()">返回</button>
+        <a class="button primary" href="{{ url_for('listings') }}">继续选房源</a>
+    </div>
+{% endif %}
+{% endblock %}

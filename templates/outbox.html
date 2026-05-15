@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="section-head"><h1>邮件通知发件箱</h1><form method="post" action="{{ url_for('reminders') }}"><button class="button primary">生成租金提醒</button></form></section>
+<section class="panel">
+    <h2>邮件日志</h2>
+    <div class="list">
+        {% for item in emails %}
+            <article class="row">
+                <div>
+                    <h3>{{ item.subject }}</h3>
+                    <p>{{ item.recipient }}</p>
+                    <small>{{ item.created_at|date }}</small>
+                </div>
+                <div>
+                    <span class="tag">{{ item.status }}</span>
+                    <p>{{ item.error }}</p>
+                </div>
+            </article>
+        {% else %}
+            <p class="empty">暂无邮件。</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

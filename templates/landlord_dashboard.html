@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="section-head"><h1>房东工作台</h1><a class="button primary" href="{{ url_for('listing_new') }}">发布房源</a></section>
+<div class="stats-grid wide">
+    <div><b>{{ listings|length }}</b><span>我的房源</span></div>
+    <div><b>{{ appointments|length }}</b><span>预约数量</span></div>
+    <div><b>{{ payments|length }}</b><span>账单数量</span></div>
+    <div><b>{{ repairs|length }}</b><span>维修工单</span></div>
+</div>
+<div class="grid two">
+    <section class="panel"><h2>我的房源</h2>{% for item in listings %}<p><a href="{{ url_for('listing_detail', listing_id=item.id) }}">{{ item.title }}</a> · {{ item.status_label }} · 审核 {{ item.approval_status }}</p>{% endfor %}</section>
+    <section class="panel"><h2>预约管理</h2>{% for item in appointments %}<p>{{ item.tenant.name }} · {{ item.listing.title }} · {{ item.status }} <form class="row-actions" method="post" action="{{ url_for('appointment_update', appointment_id=item.id, status='confirmed') }}"><button class="button small">确认</button></form><form class="row-actions" method="post" action="{{ url_for('appointment_update', appointment_id=item.id, status='rejected') }}"><button class="button small danger">拒绝</button></form></p>{% else %}<p class="empty">暂无预约。</p>{% endfor %}</section>
+    <section class="panel"><h2>创建合同</h2><form method="post" action="{{ url_for('contract_new', listing_id=listings[0].id if listings else 0) }}" class="form"><input name="tenant_username" placeholder="租客用户名 tenant"><input type="date" name="start_date" required><input type="date" name="end_date" required><input name="monthly_rent" type="number" placeholder="月租"><input name="deposit" type="number" placeholder="押金"><button class="button">生成合同</button></form></section>
+    <section class="panel"><h2>维修处理</h2>{% for item in repairs %}<form method="post" action="{{ url_for('repair_update', repair_id=item.id) }}" class="form"><b>{{ item.title }}</b><select name="status"><option value="processing">处理中</option><option value="done">已完成</option></select><input name="result" placeholder="处理结果"><button class="button small">更新</button></form>{% else %}<p class="empty">暂无维修。</p>{% endfor %}</section>
+    <section class="panel"><h2>通知中心</h2>{% for item in notifications %}<p>{{ item.title }} · {{ item.category }} · {{ item.created_at|date }}<br>{{ item.body }}</p>{% else %}<p class="empty">暂无通知。</p>{% endfor %}</section>
+</div>
+{% endblock %}

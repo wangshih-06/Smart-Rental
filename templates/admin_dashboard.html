@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="section-head"><h1>管理员后台</h1><div><a class="button" href="{{ url_for('logs') }}">系统日志</a><a class="button" href="{{ url_for('outbox') }}">邮件发件箱</a><a class="button" href="{{ url_for('reports') }}">统计报表</a></div></section>
+<div class="stats-grid wide">
+    <div><b>{{ stats.listings_total }}</b><span>房源</span></div><div><b>{{ stats.occupancy_rate }}%</b><span>出租率</span></div><div><b>{{ stats.income }}</b><span>收入</span></div><div><b>{{ stats.unpaid_count }}</b><span>未付账单</span></div>
+</div>
+<div class="stats-grid wide">
+    <div><b>{{ overview.today_users }}</b><span>今日注册</span></div>
+    <div><b>{{ overview.today_appointments }}</b><span>今日预约</span></div>
+    <div><b>{{ overview.today_messages }}</b><span>今日消息</span></div>
+    <div><b>{{ overview.pending_complaints }}</b><span>待处理投诉</span></div>
+</div>
+<div class="grid two">
+    <section class="panel"><h2>用户管理</h2>{% for user in users %}<p>{{ user.username }} · {{ user.name }} · {{ user.role }} · 登录 {{ user.login_count }} 次</p>{% endfor %}</section>
+    <section class="panel"><h2>投诉处理</h2>{% for item in complaints %}<form method="post" action="{{ url_for('complaint_update', complaint_id=item.id) }}" class="form"><b>{{ item.title }}</b><span>{{ item.description }}</span><select name="status"><option value="processing">处理中</option><option value="done">已完成</option></select><input name="result" placeholder="处理意见"><button class="button small">更新</button></form>{% else %}<p class="empty">暂无投诉。</p>{% endfor %}</section>
+    <section class="panel"><h2>待审核房源</h2>{% for item in pending_listings %}<form method="post" action="{{ url_for('listing_approval', listing_id=item.id, status='approved') }}" class="form"><b>{{ item.title }}</b><span>{{ item.region }} · {{ item.landlord.name }}</span><div class="actions"><button class="button small primary">通过</button></form><form method="post" action="{{ url_for('listing_approval', listing_id=item.id, status='rejected') }}"><button class="button small danger">拒绝</button></form></div>{% else %}<p class="empty">暂无待审核房源。</p>{% endfor %}</section>
+    <section class="panel"><h2>系统扩展操作</h2><form method="post" action="{{ url_for('generate_bills') }}"><button class="button primary">生成自动账单</button></form><p><a class="button ghost" href="{{ url_for('operations') }}">查看运营大屏</a></p></section>
+</div>
+{% endblock %}

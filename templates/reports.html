@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="section-head">
+    <h1>统计报表</h1>
+    <a class="button" href="{{ url_for('export_reports') }}">导出 CSV</a>
+</section>
+<div class="stats-grid wide">
+    <div><b>{{ stats.occupancy_rate }}%</b><span>出租率</span></div>
+    <div><b>{{ stats.income }}</b><span>租金收入</span></div>
+    <div><b>{{ stats.messages }}</b><span>留言数量</span></div>
+    <div><b>{{ stats.appointments }}</b><span>预约数量</span></div>
+</div>
+<div class="grid two">
+    <section class="panel">
+        <h2>地区房源统计</h2>
+        {% for region, count in region_rows %}
+            <div class="bar-row"><span>{{ region }}：{{ count }} 套</span><div class="bar"><i style="width: {{ count * 100 // stats.listings_total if stats.listings_total else 0 }}%"></i></div></div>
+        {% endfor %}
+    </section>
+    <section class="panel">
+        <h2>支付统计</h2>
+        {% set total_payment = namespace(value=0) %}
+        {% for status, total in payment_rows %}{% set total_payment.value = total_payment.value + total %}{% endfor %}
+        {% for status, total in payment_rows %}
+            <div class="bar-row"><span>{{ status }}：{{ total }} 元</span><div class="bar money"><i style="width: {{ total * 100 // total_payment.value if total_payment.value else 0 }}%"></i></div></div>
+        {% endfor %}
+    </section>
+</div>
+{% endblock %}

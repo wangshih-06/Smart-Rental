@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="panel">
+    <h1>{{ "编辑房源" if listing else "发布房源" }}</h1>
+    <form method="post" class="form grid-form">
+        <label>标题<input name="title" value="{{ listing.title if listing else '' }}" required></label>
+        <label>地址<input name="address" value="{{ listing.address if listing else '' }}" required></label>
+        <label>地区<input name="region" value="{{ listing.region if listing else '' }}" required></label>
+        <label>商圈<input name="business_area" value="{{ listing.business_area if listing else '' }}"></label>
+        <label>小区<input name="community" value="{{ listing.community if listing else '' }}"></label>
+        <label>类型<input name="house_type" value="{{ listing.house_type if listing else '住宅' }}" required></label>
+        <label>面积<input name="area" type="number" step="0.1" value="{{ listing.area if listing else '' }}" required></label>
+        <label>租金<input name="rent" type="number" value="{{ listing.rent if listing else '' }}" required></label>
+        <label>押金<input name="deposit" type="number" value="{{ listing.deposit if listing else '' }}" required></label>
+        <label>装修<input name="decoration" value="{{ listing.decoration if listing else '' }}"></label>
+        <label>户型<input name="layout" value="{{ listing.layout if listing else '' }}" required></label>
+        <label>纬度<input name="latitude" type="number" step="0.0001" value="{{ listing.latitude if listing and listing.latitude is not none else '' }}"></label>
+        <label>经度<input name="longitude" type="number" step="0.0001" value="{{ listing.longitude if listing and listing.longitude is not none else '' }}"></label>
+        <label>状态
+            <select name="status">
+                {% for value, label in [("vacant","空置"),("rented","出租中"),("repairing","维修中"),("offline","已下架")] %}
+                    <option value="{{ value }}" {% if listing and listing.status == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label class="full">周边环境<textarea name="surroundings">{{ listing.surroundings if listing else '' }}</textarea></label>
+        <label class="full">图片链接，每行一个<textarea name="photos">{{ listing.photos if listing else '' }}</textarea></label>
+        <label class="full">视频链接<input name="video_url" value="{{ listing.video_url if listing else '' }}"></label>
+        <button class="button primary">保存</button>
+    </form>
+</div>
+{% endblock %}

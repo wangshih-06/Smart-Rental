@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="section-head"><h1>运营大屏</h1></section>
+<div class="stats-grid wide">
+    <div><b>{{ overview.today_users }}</b><span>今日注册</span></div>
+    <div><b>{{ overview.today_appointments }}</b><span>今日预约</span></div>
+    <div><b>{{ overview.today_messages }}</b><span>今日消息</span></div>
+    <div><b>{{ overview.pending_complaints }}</b><span>待处理投诉</span></div>
+</div>
+<div class="grid two">
+    <section class="panel">
+        <h2>支付状态分布</h2>
+        {% for status, count in payment_rows %}
+            <div class="bar-row"><span>{{ status }}：{{ count }}</span><div class="bar money"><i style="width: {{ count * 20 }}%"></i></div></div>
+        {% endfor %}
+    </section>
+    <section class="panel">
+        <h2>地区房源分布</h2>
+        {% for region, count in region_rows %}
+            <div class="bar-row"><span>{{ region }}：{{ count }} 套</span><div class="bar"><i style="width: {{ count * 8 }}%"></i></div></div>
+        {% endfor %}
+    </section>
+</div>
+{% endblock %}
